@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8" />
+
+  <!-- ═══ VIEWPORT ═══ -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <!-- ═══ PWA MANIFEST ═══ -->
+  <link rel="manifest" href="/manifest.json" />
+
+  <!-- ═══ THEME COLORS ═══ -->
+  <meta name="theme-color" content="#00c896" />
+  <meta name="background-color" content="#0a0e1a" />
+  <meta name="msapplication-TileColor" content="#0a0e1a" />
+
+  <!-- ═══ APPLE PWA ═══ -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Money Mining" />
+  <link rel="apple-touch-icon" sizes="120x120" href="/icons/icon-128x128.png" />
+  <link rel="apple-touch-icon" sizes="152x152" href="/icons/icon-152x152.png" />
+  <link rel="apple-touch-icon" sizes="167x167" href="/icons/icon-192x192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-192x192.png" />
+
+  <!-- ═══ FAVICONS ═══ -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-96x96.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png" />
+  <link rel="shortcut icon" href="/icons/icon-96x96.png" />
+
+  <meta name="description" content="Money Mining — ಸ್ಮಾರ್ಟ್ ಹೂಡಿಕೆ, ಉಳಿತಾಯ ಮತ್ತು ಆದಾಯ ಟ್ರ್ಯಾಕಿಂಗ್." />
+  <title>Money Mining</title>
+
+  <style>
+    /* ══════════════════════════════════════════════════════════════
+       GLOBAL / RESET
+       ══════════════════════════════════════════════════════════════ */
+    :root {
+      --bg: #0a0e1a;
+      --bg-card: #131a2b;
+      --bg-input: #1a2338;
+      --accent: #00c896;
+      --accent-dark: #00a578;
+      --text: #e6f1ff;
+      --muted: #7c8aa5;
+      --danger: #ff5577;
+      --success: #22e6a0;
+      --border: rgba(120, 180, 255, 0.12);
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Kannada", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      overscroll-behavior-y: none;
+      -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(0, 200, 150, 0.08), transparent 45%),
+        radial-gradient(circle at 85% 90%, rgba(0, 150, 200, 0.08), transparent 45%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    #app { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
+    button { font-family: inherit; cursor: pointer; border: none; }
+    input, select, textarea { font-family: inherit; }
+    .hidden { display: none !important; }
+
+    /* ══════════════════════════════════════════════════════════════
+       HEADER
+       ══════════════════════════════════════════════════════════════ */
+    header {
+      padding: 16px 20px calc(16px + env(safe-area-inset-top));
+      padding-top: calc(16px + env(safe-area-inset-top));
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 14, 26, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+    .brand-name { background: linear-gradient(90deg, var(--accent), #7de8c4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .install-btn {
+      padding: 8px 14px;
+      background: var(--accent);
+      color: #001a12;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .install-btn:active { background: var(--accent-dark); }
+
+    /* ══════════════════════════════════════════════════════════════
+       MAIN / VIEWS
+       ══════════════════════════════════════════════════════════════ */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      padding-bottom: calc(90px + env(safe-area-inset-bottom));
+      max-width: 720px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .view { display: none; animation: fadeIn 0.25s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    /* ══════════════════════════════════════════════════════════════
+       DASHBOARD CARDS
+       ══════════════════════════════════════════════════════════════ */
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      margin-bottom: 12px;
+    }
+    .balance-card {
+      background: linear-gradient(135deg, rgba(0, 200, 150, 0.15), rgba(0, 165, 120, 0.05));
+      border: 1px solid rgba(0, 200, 150, 0.3);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .balance-label { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+    .balance-amount {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+    .balance-amount .currency { font-size: 20px; color: var(--muted); margin-right: 4px; }
+    .balance-sub { margin-top: 8px; font-size: 13px; color: var(--muted); }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stat-value { font-size: 20px; font-weight: 700; }
+    .stat-value.income { color: var(--success); }
+    .stat-value.expense { color: var(--danger); }
+
+    .chart-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 120px;
+      margin-top: 12px;
+    }
+    .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+    .bar {
+      width: 100%;
+      border-radius: 6px 6px 0 0;
+      background: linear-gradient(180deg, var(--accent), var(--accent-dark));
+      min-height: 4px;
+      transition: height 0.5s ease;
+    }
+    .bar.expense { background: linear-gradient(180deg, var(--danger), #c94461); }
+    .bar-label { font-size: 10px; color: var(--muted); }
+
+    /* ══════════════════════════════════════════════════════════════
+       TRANSACTIONS
+       ══════════════════════════════════════════════════════════════ */
+    .tx-list { display: flex; flex-direction: column; gap: 8px; }
+    .tx-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .tx-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .tx-icon.income { background: rgba(34, 230, 160, 0.15); }
+    .tx-icon.expense { background: rgba(255, 85, 119, 0.15); }
+    .tx-body { flex: 1; min-width: 0; }
+    .tx-title { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tx-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .tx-amount { font-weight: 700; font-size: 15px; white-space: nowrap; }
+    .tx-amount.income { color: var(--success); }
+    .tx-amount.expense { color: var(--danger); }
+    .tx-delete {
+      background: transparent;
+      color: var(--muted);
+      padding: 8px;
+      font-size: 18px;
+      border-radius: 6px;
+    }
+    .tx-delete:active { background: rgba(255, 85, 119, 0.15); color: var(--danger); }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+    .empty-state .emoji { font-size: 48px; margin-bottom: 12px; }
+
+    /* ══════════════════════════════════════════════════════════════
+       FORMS
+       ══════════════════════════════════════════════════════════════ */
+    .form-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .type-toggle button {
+      padding: 10px;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    .type-toggle button.active.income { background: rgba(34, 230, 160, 0.2); color: var(--success); }
+    .type-toggle button.active.expense { background: rgba(255, 85, 119, 0.2); color: var(--danger); }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 15px;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .field textarea { resize: vertical; min-height: 60px; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #001a12;
+      font-weight: 700;
+      font-size: 15px;
+      transition: opacity 0.2s;
+    }
+    .btn-primary:active { opacity: 0.85; }
+    .btn-secondary {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+    .btn-secondary:active { background: rgba(255, 255, 255, 0.05); }
+
+    /* ══════════════════════════════════════════════════════════════
+       BOTTOM NAV
+       ══════════════════════════════════════════════════════════════ */
+    nav.bottom {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      background: rgba(10, 14, 26, 0.95);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border-top: 1px solid var(--border);
+      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    nav.bottom button {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+    nav.bottom button .nav-icon { font-size: 20px; }
+    nav.bottom button.active { color: var(--accent); }
+
+    /* ══════════════════════════════════════════════════════════════
+       TOAST
+       ══════════════════════════════════════════════════════════════ */
+    .toast {
+      position: fixed;
+      bottom: calc(90px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 100;
+      box-shadow: var(--shadow);
+      max-width: 90vw;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.success { border-color: rgba(34, 230, 160, 0.5); color: var(--success); }
+    .toast.error { border-color: rgba(255, 85, 119, 0.5); color: var(--danger); }
+
+    /* ══════════════════════════════════════════════════════════════
+       OFFLINE BANNER
+       ══════════════════════════════════════════════════════════════ */
+    .offline-banner {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 6px;
+      padding-top: calc(6px + env(safe-area-inset-top));
+      background: #ffaa00;
+      color: #000;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 200;
+      transform: translateY(-100%);
+      transition: transform 0.3s;
+    }
+    .offline-banner.show { transform: translateY(0); }
+
+    /* ══════════════════════════════════════════════════════════════
+       RESPONSIVE
+       ══════════════════════════════════════════════════════════════ */
+    @media (min-width: 720px) {
+      main { padding: 28px; padding-bottom: 110px; }
+      .balance-amount { font-size: 44px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Offline banner -->
+  <div id="offline-banner" class="offline-banner">📡 ನೀವು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದೀರಿ</div>
+
+  <div id="app">
+
+    <!-- ═══════════════════════════════════════════════════════════
+         HEADER
+         ═══════════════════════════════════════════════════════════ -->
+    <header>
+      <div class="brand">
+        <div class="brand-logo">💰</div>
+        <div class="brand-name">Money Mining</div>
+      </div>
+      <button id="install-btn" class="install-btn hidden">📲 Install</button>
+    </header>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         MAIN CONTENT — VIEWS
+         ═══════════════════════════════════════════════════════════ -->
+    <main>
+
+      <!-- ▸ VIEW: DASHBOARD -->
+      <div id="view-dashboard" class="view active">
+        <div class="balance-card">
+          <div class="balance-label">ಒಟ್ಟು ಬ್ಯಾಲೆನ್ಸ್</div>
+          <div class="balance-amount" id="dash-balance">
+            <span class="currency">₹</span><span id="dash-balance-value">0</span>
+          </div>
+          <div class="balance-sub" id="dash-balance-sub">ಇನ್ನೂ ಯಾವುದೇ ನಮೂದು ಇಲ್ಲ</div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-label">⬆️ ಒಟ್ಟು ಆದಾಯ</div>
+            <div class="stat-value income" id="dash-income">₹0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">⬇️ ಒಟ್ಟು ಖರ್ಚು</div>
+            <div class="stat-value expense" id="dash-expense">₹0</div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="section-title">ಕಳೆದ 7 ದಿನಗಳ ಚಟುವಟಿಕೆ</div>
+          <div class="bar-chart" id="dash-chart"></div>
+        </div>
+
+        <div class="section-title">ಇತ್ತೀಚಿನ ವಹಿವಾಟುಗಳು</div>
+        <div class="tx-list" id="dash-recent"></div>
+      </div>
+
+      <!-- ▸ VIEW: ADD TRANSACTION -->
+      <div id="view-add" class="view">
+        <div class="section-title">ಹೊಸ ವಹಿವಾಟು ಸೇರಿಸಿ</div>
+        <div class="form-card">
+          <div class="type-toggle">
+            <button type="button" class="income active" id="type-income" onclick="setType('income')">⬆️ ಆದಾಯ</button>
+            <button type="button" class="expense" id="type-expense" onclick="setType('expense')">⬇️ ಖರ್ಚು</button>
+          </div>
+
+          <div class="field">
+            <label for="add-amount">ಮೊತ್ತ (₹)</label>
+            <input type="number" id="add-amount" inputmode="decimal" placeholder="0" min="0" step="0.01" />
+          </div>
+
+          <div class="field">
+            <label for="add-category">ವರ್ಗ</label>
+            <select id="add-category">
+              <option value="ಸಂಬಳ">ಸಂಬಳ</option>
+              <option value="ವ್ಯಾಪಾರ">ವ್ಯಾಪಾರ</option>
+              <option value="ಹೂಡಿಕೆ">ಹೂಡಿಕೆ</option>
+              <option value="ಬೋನಸ್">ಬೋನಸ್</option>
+              <option value="ಆಹಾರ">ಆಹಾರ</option>
+              <option value="ಸಾರಿಗೆ">ಸಾರಿಗೆ</option>
+              <option value="ಮನೆ">ಮನೆ</option>
+              <option value="ಶಿಕ್ಷಣ">ಶಿಕ್ಷಣ</option>
+              <option value="ಆರೋಗ್ಯ">ಆರೋಗ್ಯ</option>
+              <option value="ಇತರೆ">ಇತರೆ</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="add-note">ಟಿಪ್ಪಣಿ (ಐಚ್ಛಿಕ)</label>
+            <input type="text" id="add-note" placeholder="ಉದಾ: ಜನವರಿ ಸಂಬಳ" maxlength="80" />
+          </div>
+
+          <div class="field">
+            <label for="add-date">ದಿನಾಂಕ</label>
+            <input type="date" id="add-date" />
+          </div>
+
+          <button class="btn-primary" onclick="saveTransaction()">✅ ಉಳಿಸು</button>
+          <button class="btn-secondary" onclick="resetForm()">ಸ್ವಚ್ಛಗೊಳಿಸು</button>
+        </div>
+      </div>
+
+      <!-- ▸ VIEW: ALL TRANSACTIONS -->
+      <div id="view-history" class="view">
+        <div class="section-title">ಎಲ್ಲಾ ವಹಿವಾಟುಗಳು</div>
+        <div class="tx-list" id="history-list"></div>
+        <button class="btn-secondary" style="margin-top:16px;" onclick="clearAll()">
+          🗑️ ಎಲ್ಲಾ ಡೇಟಾ ಅಳಿಸು
+        </button>
+      </div>
+
+    </main>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         BOTTOM NAVIGATION
+         ═══════════════════════════════════════════════════════════ -->
+    <nav class="bottom">
+      <button class="active" data-view="dashboard" onclick="switchView('dashboard')">
+        <span class="nav-icon">🏠</span>
+        <span>ಮುಖಪುಟ</span>
+      </button>
+      <button data-view="add" onclick="switchView('add')">
+        <span class="nav-icon">➕</span>
+        <span>ಸೇರಿಸು</span>
+      </button>
+      <button data-view="history" onclick="switchView('history')">
+        <span class="nav-icon">📋</span>
+        <span>ಇತಿಹಾಸ</span>
+      </button>
+    </nav>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       APPLICATION JAVASCRIPT
+       ═══════════════════════════════════════════════════════════════ -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ─── STATE ──────────────────────────────────────────────────
+      const STORAGE_KEY = 'mm_transactions_v1';
+      let transactions = loadTransactions();
+      let currentType = 'income';
+
+      // ─── HELPERS ────────────────────────────────────────────────
+      function loadTransactions() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch {
+          return [];
+        }
+      }
+      function persist() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+        } catch (e) {
+          toast('ಡೇಟಾ ಉಳಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ', 'error');
+        }
+      }
+      function fmt(n) {
+        return Number(n || 0).toLocaleString('en-IN', {
+          maximumFractionDigits: 2,
+          minimumFractionDigits: 0,
+        });
+      }
+      function uid() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      }
+      function today() {
+        return new Date().toISOString().slice(0, 10);
+      }
+      function toast(msg, kind = 'success') {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = 'toast show ' + kind;
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => (t.className = 'toast ' + kind), 2400);
+      }
+
+      // ─── VIEW SWITCHER ──────────────────────────────────────────
+      window.switchView = function (view) {
+        document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+        document.getElementById('view-' + view).classList.add('active');
+        document.querySelectorAll('nav.bottom button').forEach((b) => {
+          b.classList.toggle('active', b.dataset.view === view);
+        });
+        if (view === 'dashboard') renderDashboard();
+        if (view === 'history') renderHistory();
+        if (view === 'add') {
+          document.getElementById('add-date').value =
+            document.getElementById('add-date').value || today();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      // ─── TYPE TOGGLE ────────────────────────────────────────────
+      window.setType = function (type) {
+        currentType = type;
+        const inc = document.getElementById('type-income');
+        const exp = document.getElementById('type-expense');
+        inc.classList.toggle('active', type === 'income');
+        exp.classList.toggle('active', type === 'expense');
+        // ವರ್ಗಗಳನ್ನು ಬದಲಾಯಿಸಿ
+        const select = document.getElementById('add-category');
+        select.innerHTML =
+          type === 'income'
+            ? `<option value="ಸಂಬಳ">ಸಂಬಳ</option>
+               <option value="ವ್ಯಾಪಾರ">ವ್ಯಾಪಾರ</option>
+               <option value="ಹೂಡಿಕೆ">ಹೂಡಿಕೆ</option>
+               <option value="ಬೋನಸ್">ಬೋನಸ್</option>
+               <option value="ಇತರೆ">ಇತರೆ</option>`
+            : `<option value="ಆಹಾರ">ಆಹಾರ</option>
+               <option value="ಸಾರಿಗೆ">ಸಾರಿಗೆ</option>
+               <option value="ಮನೆ">ಮನೆ</option>
+               <option value="ಶಿಕ್ಷಣ">ಶಿಕ್ಷಣ</option>
+               <option value="ಆರೋಗ್ಯ">ಆರೋಗ್ಯ</option>
+               <option value="ಇತರೆ">ಇತರೆ</option>`;
+      };
+
+      // ─── SAVE TRANSACTION ───────────────────────────────────────
+      window.saveTransaction = function () {
+        const amount = parseFloat(document.getElementById('add-amount').value);
+        const category = document.getElementById('add-category').value;
+        const note = document.getElementById('add-note').value.trim();
+        const date = document.getElementById('add-date').value || today();
+
+        if (!amount || amount <= 0) {
+          toast('ಸರಿಯಾದ ಮೊತ್ತ ನಮೂದಿಸಿ', 'error');
+          return;
+        }
+
+        transactions.push({
+          id: uid(),
+          type: currentType,
+          amount: Math.round(amount * 100) / 100,
+          category,
+          note,
+          date,
+          createdAt: Date.now(),
+        });
+        persist();
+        toast('✅ ಉಳಿಸಲಾಗಿದೆ');
+        resetForm();
+        switchView('dashboard');
+      };
+
+      window.resetForm = function () {
+        document.getElementById('add-amount').value = '';
+        document.getElementById('add-note').value = '';
+        document.getElementById('add-date').value = today();
+        setType(currentType);
+      };
+
+      // ─── DELETE / CLEAR ─────────────────────────────────────────
+      window.deleteTx = function (id) {
+        if (!confirm('ಈ ವಹಿವಾಟು ಅಳಿಸಬೇಕೇ?')) return;
+        transactions = transactions.filter((t) => t.id !== id);
+        persist();
+        toast('ಅಳಿಸಲಾಗಿದೆ');
+        renderDashboard();
+        renderHistory();
+      };
+
+      window.clearAll = function () {
+        if (!transactions.length) return toast('ಡೇಟಾ ಖಾಲಿಯಾಗಿದೆ', 'error');
+        if (!confirm('⚠️ ಎಲ್ಲಾ ವಹಿವಾಟುಗಳನ್ನು ಅಳಿಸಬೇಕೇ? ಇದನ್ನು ರದ್ದುಗೊಳಿಸಲಾಗದು.')) return;
+        transactions = [];
+        persist();
+        toast('ಎಲ್ಲಾ ಡೇಟಾ ಅಳಿಸಲಾಗಿದೆ');
+        renderDashboard();
+        renderHistory();
+      };
+
+      // ─── RENDER: DASHBOARD ──────────────────────────────────────
+      function renderDashboard() {
+        const income = transactions.filter((t) => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+        const expense = transactions.filter((t) => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+        const balance = income - expense;
+
+        document.getElementById('dash-balance-value').textContent = fmt(balance);
+        document.getElementById('dash-income').textContent = '₹' + fmt(income);
+        document.getElementById('dash-expense').textContent = '₹' + fmt(expense);
+
+        const sub = document.getElementById('dash-balance-sub');
+        if (!transactions.length) {
+          sub.textContent = 'ಇನ್ನೂ ಯಾವುದೇ ನಮೂದು ಇಲ್ಲ — ಪ್ರಾರಂಭಿಸಲು ➕ ಒತ್ತಿ';
+        } else {
+          sub.textContent = `${transactions.length} ವಹಿವಾಟು${transactions.length > 1 ? 'ಗಳು' : ''} ದಾಖಲಾಗಿದೆ`;
+        }
+
+        renderChart();
+        renderRecent();
+      }
+
+      function renderChart() {
+        const chart = document.getElementById('dash-chart');
+        const days = 7;
+        const today = new Date();
+        const data = [];
+        for (let i = days - 1; i >= 0; i--) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - i);
+          const key = d.toISOString().slice(0, 10);
+          const sum = transactions
+            .filter((t) => t.date === key)
+            .reduce((s, t) => s + (t.type === 'income' ? t.amount : -t.amount), 0);
+          data.push({
+            key,
+            label: d.toLocaleDateString('kn-IN', { weekday: 'short' }).slice(0, 2),
+            amount: sum,
+          });
+        }
+        const max = Math.max(1, ...data.map((d) => Math.abs(d.amount)));
+        chart.innerHTML = data
+          .map((d) => {
+            const height = Math.max(4, (Math.abs(d.amount) / max) * 100);
+            const cls = d.amount < 0 ? 'expense' : '';
+            return `<div class="bar-wrap">
+              <div class="bar ${cls}" style="height:${height}%" title="${d.key}: ₹${fmt(d.amount)}"></div>
+              <div class="bar-label">${d.label}</div>
+            </div>`;
+          })
+          .join('');
+      }
+
+      function renderRecent() {
+        const box = document.getElementById('dash-recent');
+        const recent = [...transactions].sort((a, b) => b.createdAt - a.createdAt).slice(0, 5);
+        if (!recent.length) {
+          box.innerHTML = `<div class="empty-state">
+            <div class="emoji">📊</div>
+            <div>ಇನ್ನೂ ವಹಿವಾಟುಗಳಿಲ್ಲ</div>
+            <div style="font-size:13px;margin-top:6px;">➕ ಸೇರಿಸು ಟ್ಯಾಬ್‌ನಿಂದ ಪ್ರಾರಂಭಿಸಿ</div>
+          </div>`;
+          return;
+        }
+        box.innerHTML = recent.map(txRow).join('');
+      }
+
+      // ─── RENDER: HISTORY ────────────────────────────────────────
+      function renderHistory() {
+        const box = document.getElementById('history-list');
+        if (!transactions.length) {
+          box.innerHTML = `<div class="empty-state">
+            <div class="emoji">📋</div>
+            <div>ಯಾವುದೇ ವಹಿವಾಟು ಇಲ್ಲ</div>
+          </div>`;
+          return;
+        }
+        const sorted = [...transactions].sort((a, b) => {
+          if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+          return b.createdAt - a.createdAt;
+        });
+        box.innerHTML = sorted.map(txRow).join('');
+      }
+
+      function txRow(t) {
+        const sign = t.type === 'income' ? '+' : '−';
+        const icon = t.type === 'income' ? '⬆️' : '⬇️';
+        const dateStr = new Date(t.date + 'T00:00:00').toLocaleDateString('kn-IN', {
+          day: 'numeric', month: 'short',
+        });
+        return `<div class="tx-item">
+          <div class="tx-icon ${t.type}">${icon}</div>
+          <div class="tx-body">
+            <div class="tx-title">${escapeHtml(t.category)}${t.note ? ' — ' + escapeHtml(t.note) : ''}</div>
+            <div class="tx-meta">${dateStr}</div>
+          </div>
+          <div class="tx-amount ${t.type}">${sign}₹${fmt(t.amount)}</div>
+          <button class="tx-delete" onclick="deleteTx('${t.id}')" aria-label="Delete">✕</button>
+        </div>`;
+      }
+
+      function escapeHtml(s) {
+        return String(s ?? '').replace(/[&<>"']/g, (c) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+        }[c]));
+      }
+
+      // ─── INITIALIZE ─────────────────────────────────────────────
+      document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('add-date').value = today();
+        renderDashboard();
+
+        // Online/Offline detection
+        function updateOnline() {
+          const banner = document.getElementById('offline-banner');
+          banner.classList.toggle('show', !navigator.onLine);
+        }
+        window.addEventListener('online', updateOnline);
+        window.addEventListener('offline', updateOnline);
+        updateOnline();
+      });
+
+      // ─── PWA: SERVICE WORKER ────────────────────────────────────
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', async () => {
+          try {
+            const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+            console.log('[PWA] ✅ SW registered:', reg.scope);
+
+            reg.addEventListener('updatefound', () => {
+              const w = reg.installing;
+              if (!w) return;
+              w.addEventListener('statechange', () => {
+                if (w.state === 'installed' && navigator.serviceWorker.controller) {
+                  if (confirm('Money Mining ನ ಹೊಸ ಆವೃತ್ತಿ ಲಭ್ಯವಿದೆ. ಅಪ್‌ಡೇಟ್ ಮಾಡಬೇಕೇ?')) {
+                    w.postMessage('SKIP_WAITING');
+                  }
+                }
+              });
+            });
+
+            let refreshing = false;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+              if (refreshing) return;
+              refreshing = true;
+              window.location.reload();
+            });
+          } catch (err) {
+            console.error('[PWA] ❌ SW registration failed:', err);
+          }
+        });
+      }
+
+      // ─── PWA: INSTALL PROMPT ────────────────────────────────────
+      let deferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        document.getElementById('install-btn').classList.remove('hidden');
+      });
+      document.getElementById('install-btn').addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          toast('🎉 Money Mining ಸ್ಥಾಪಿಸಲಾಗಿದೆ');
+          document.getElementById('install-btn').classList.add('hidden');
+        }
+        deferredPrompt = null;
+      });
+      window.addEventListener('appinstalled', () => {
+        document.getElementById('install-btn').classList.add('hidden');
+        toast('🎉 ಅಪ್ಲಿಕೇಶನ್ ಸ್ಥಾಪಿಸಲಾಗಿದೆ');
+      });
+    })();
+  </script>
+</body>
+</html>
